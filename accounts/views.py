@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -20,6 +21,13 @@ class SiteLoginView(LoginView):
     def form_valid(self, form):
         messages.success(self.request, f"欢迎回来，{form.get_user().display_name}")
         return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # Django 的 LoginView 会用 django.contrib.sites 的域名覆盖 site_name，
+        # 这里还原为站点配置里的名称，避免登录页标题和页脚显示成域名。
+        context["site_name"] = settings.SITE_NAME
+        return context
 
 
 class SiteLogoutView(LogoutView):

@@ -56,12 +56,12 @@ def is_active(context, *url_names, css_class="active"):
 def cover_style(resource):
     """给没有封面图的卡片生成一个稳定的渐变色块样式（同一资源颜色固定）。"""
     palette = [
-        ("#4B45C6", "#7B6CF6"),
-        ("#1F7A6B", "#3FB49B"),
-        ("#B5462F", "#E2624B"),
-        ("#8A5A00", "#D9A22E"),
-        ("#31547A", "#5B8DC4"),
-        ("#7A3163", "#C05A9B"),
+        ("#1F3A5F", "#3F6EA6"),
+        ("#0F4C46", "#2E9080"),
+        ("#5B2333", "#A34A60"),
+        ("#3D2B56", "#7A5AA8"),
+        ("#6B3A1E", "#B9713A"),
+        ("#1F3D2B", "#3F7D55"),
     ]
     seed = (resource.pk or 0) + len(resource.title or "")
     start, end = palette[seed % len(palette)]

@@ -66,6 +66,9 @@ def home(request):
         "logs": UpdateLog.objects.count(),
     }
 
+    # 首屏右侧的展示卡片：置顶资源在前，不够三张用最新收录补齐
+    showcase = (pinned + list(page_obj.object_list))[:3]
+
     return render(
         request,
         "resources/home.html",
@@ -74,6 +77,7 @@ def home(request):
             "page_obj": page_obj,
             "recent_logs": recent_logs,
             "stats": stats,
+            "showcase": showcase,
             "page_title": "首页",
         },
     )

@@ -8,6 +8,8 @@
     <a href="{% url 'resources:home' %}">首页</a>
     <span>/</span>
     {% if category %}
+      <span>全部资源</span>
+      <span>/</span>
       <span>{{ category.name }}</span>
     {% elif tag %}
       <span>标签</span>
@@ -19,6 +21,23 @@
       <span>全部资源</span>
     {% endif %}
   </nav>
+
+  <header class="page-head">
+    <div>
+      <p class="page-head__eyebrow">{% if query %}搜索结果{% elif tag %}标签筛选{% elif category %}资源分类{% else %}资源库{% endif %}</p>
+      <h1 class="page-head__title">
+        {% if category %}{{ category.name }}
+        {% elif tag %}{{ tag.name }}
+        {% elif query %}「{{ query }}」
+        {% else %}全部资源{% endif %}
+      </h1>
+      <p class="page-head__desc">
+        {% if category.description %}{{ category.description }}
+        {% elif query %}找到 {{ total_count }} 个与关键词相关的资源
+        {% else %}共收录 {{ total_count }} 个资源，按需浏览或使用左侧筛选{% endif %}
+      </p>
+    </div>
+  </header>
 
   <div class="layout">
     {% include "resources/partials/sidebar.html" %}
@@ -32,19 +51,12 @@
             共 <b>{{ total_count }}</b> 个资源
           {% endif %}
         </span>
-        <div class="toolbar__group">
+        <div class="toolbar__group" role="group" aria-label="排序方式">
           {% for key, option in sort_options.items %}
             <a href="{% url_with sort=key page='' %}" class="{% if sort == key %}active{% endif %}">{{ option.0 }}</a>
           {% endfor %}
         </div>
       </div>
-
-      {% if category.description %}
-        <div class="notice" style="margin-bottom:var(--space-4)">
-          <span aria-hidden="true">i</span>
-          <span>{{ category.description }}</span>
-        </div>
-      {% endif %}
 
       {% if page_obj.object_list %}
         <div class="grid">

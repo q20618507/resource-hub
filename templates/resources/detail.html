@@ -18,7 +18,7 @@
     <span>{{ resource.title|truncatechars:24 }}</span>
   </nav>
 
-  <header class="detail-head">
+  <header class="detail-head" style="{{ resource|cover_style }}">
     <div class="detail-head__cover" style="{{ resource|cover_style }}">
       {% if resource.cover_image %}
         <img src="{{ resource.cover_image.url }}" alt="{{ resource.title }}">
@@ -27,7 +27,7 @@
       {% endif %}
     </div>
 
-    <div>
+    <div class="detail-head__info">
       <h1>{{ resource.title }}</h1>
 
       <div class="detail-meta">
@@ -38,12 +38,12 @@
           <span>版本 <b>{{ resource.version }}</b></span>
         {% endif %}
         <span>更新于 {{ resource.updated_at|naturaltime }}</span>
-        <span>浏览 {{ resource.views }}</span>
+        <span>浏览 <b>{{ resource.views }}</b></span>
         <span>收藏 <b data-favorite-count>{{ resource.favorited_by.count }}</b></span>
       </div>
 
       {% if resource.tags.all %}
-        <div class="tag-cloud" style="margin-bottom:var(--space-4)">
+        <div class="tag-cloud detail-tags">
           {% for item in resource.tags.all %}
             <a class="tag-chip" href="{{ item.get_absolute_url }}">{{ item.name }}</a>
           {% endfor %}
@@ -52,26 +52,39 @@
 
       <div class="detail-actions">
         {% if local_links %}
-          <a class="btn btn--primary" href="#download">直接下载（{{ local_links|length }}）</a>
+          <a class="btn btn--primary btn--lg" href="#download">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="m8 11 4 4 4-4"/><path d="M5 19h14"/></svg>
+            直接下载（{{ local_links|length }}）
+          </a>
         {% elif external_links %}
-          <a class="btn btn--primary" href="#download">前往下载（{{ external_links|length }}）</a>
+          <a class="btn btn--primary btn--lg" href="#download">前往下载（{{ external_links|length }}）</a>
         {% endif %}
 
-        <button class="btn {% if is_favorited %}is-on{% endif %}" type="button"
+        <button class="btn btn--lg {% if is_favorited %}is-on{% endif %}" type="button"
                 aria-pressed="{% if is_favorited %}true{% else %}false{% endif %}"
                 data-favorite-url="{% url 'resources:toggle_favorite' resource.pk %}">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 4 2.5 5.2 5.5.8-4 3.9.9 5.5-4.9-2.6L7.1 19.4l.9-5.5-4-3.9 5.5-.8Z"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 4 2.5 5.2 5.5.8-4 3.9.9 5.5-4.9-2.6L7.1 19.4l.9-5.5-4-3.9 5.5-.8Z"/></svg>
           <span data-favorite-label>{% if is_favorited %}已收藏{% else %}收藏{% endif %}</span>
         </button>
 
-        <button class="btn" type="button" data-copy="{{ request.build_absolute_uri }}">复制链接</button>
+        <button class="btn btn--lg" type="button" data-copy="{{ request.build_absolute_uri }}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+          复制链接
+        </button>
       </div>
     </div>
   </header>
 
+  <nav class="detail-tabs" aria-label="资源页内导航">
+    <a href="#intro">资源介绍</a>
+    <a href="#download">下载地址 <span class="count">{{ resource.links.count }}</span></a>
+    {% if logs %}<a href="#changelog">更新日志 <span class="count">{{ logs|length }}</span></a>{% endif %}
+    <a href="#comments">评论 <span class="count">{{ comments|length }}</span></a>
+  </nav>
+
   <div class="detail-body">
     <div>
-      <section class="block">
+      <section class="block" id="intro">
         <div class="block__head"><h2>资源介绍</h2></div>
         <div class="block__body">
           {% if resource.description %}
@@ -91,7 +104,7 @@
           {% if local_links %}
             <div class="dl-list">
               {% for link in local_links %}
-                <div class="dl-item">
+                <div class="dl-item dl-item--local">
                   <div class="dl-item__icon" aria-hidden="true">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="m8 11 4 4 4-4"/><path d="M5 19h14"/></svg>
                   </div>
@@ -145,7 +158,7 @@
       </section>
 
       {% if logs %}
-        <section class="block">
+        <section class="block" id="changelog">
           <div class="block__head">
             <h2>更新日志</h2>
             <span class="count">{{ logs|length }} 个版本</span>
@@ -177,15 +190,22 @@
         </div>
         <div class="block__body">
           {% if user.is_authenticated %}
-            <form method="post" action="{% url 'resources:comment_create' resource.pk %}" style="margin-bottom:var(--space-5)">
+            <form class="comment-form" method="post" action="{% url 'resources:comment_create' resource.pk %}">
               {% csrf_token %}
-              <div class="field">
-                {{ comment_form.content }}
-                {% if comment_form.content.errors %}
-                  <div class="field__error">{{ comment_form.content.errors.0 }}</div>
-                {% endif %}
+              {% if user.avatar %}
+                <img class="avatar avatar--sm" src="{{ user.avatar.url }}" alt="">
+              {% else %}
+                <span class="avatar avatar--sm">{{ user.initial }}</span>
+              {% endif %}
+              <div class="comment-form__main">
+                <div class="field">
+                  {{ comment_form.content }}
+                  {% if comment_form.content.errors %}
+                    <div class="field__error">{{ comment_form.content.errors.0 }}</div>
+                  {% endif %}
+                </div>
+                <button class="btn btn--primary" type="submit">发表评论</button>
               </div>
-              <button class="btn btn--primary" type="submit">发表评论</button>
             </form>
           {% else %}
             <div class="notice" style="margin-bottom:var(--space-5)">
@@ -221,7 +241,22 @@
       </section>
     </div>
 
-    <div>
+    <aside class="detail-side">
+      <div class="side-download">
+        <span class="side-download__label">获取此资源</span>
+        {% if local_links %}
+          <a class="btn btn--primary btn--block btn--lg" href="#download">直接下载（{{ local_links|length }}）</a>
+        {% elif external_links %}
+          <a class="btn btn--primary btn--block btn--lg" href="#download">前往下载（{{ external_links|length }}）</a>
+        {% else %}
+          <span class="btn btn--block btn--lg" aria-disabled="true" style="opacity:.5">暂无下载地址</span>
+        {% endif %}
+        <div class="side-download__meta">
+          <span><b>{{ resource.views }}</b> 浏览</span>
+          <span><b>{{ resource.links.count }}</b> 个入口</span>
+        </div>
+      </div>
+
       <div class="block">
         <div class="block__head"><h2>资源信息</h2></div>
         <div class="block__body">
@@ -273,6 +308,6 @@
           </div>
         </div>
       {% endif %}
-    </div>
+    </aside>
   </div>
 {% endblock %}

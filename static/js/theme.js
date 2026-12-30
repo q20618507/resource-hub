@@ -23,6 +23,7 @@
     document.querySelectorAll("[data-theme-toggle]").forEach(function (button) {
       button.setAttribute("title", "当前主题：" + LABEL[preference] + "（点击切换）");
       button.setAttribute("aria-label", "当前主题：" + LABEL[preference] + "，点击切换");
+      button.setAttribute("data-theme-state", preference);
       var slot = button.querySelector("[data-theme-icon]");
       if (slot) {
         slot.textContent = preference === "auto" ? "◐" : preference === "light" ? "☀" : "☾";

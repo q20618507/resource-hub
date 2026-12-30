@@ -10,26 +10,32 @@
     <span>更新日志</span>
   </nav>
 
+  <header class="page-head">
+    <div>
+      <p class="page-head__eyebrow">版本动态</p>
+      <h1 class="page-head__title">更新日志</h1>
+      <p class="page-head__desc">全站共 {{ page_obj.paginator.count }} 条更新记录，按时间倒序排列</p>
+    </div>
+  </header>
+
   <div class="layout">
     {% include "resources/partials/sidebar.html" %}
 
     <div>
-      <div class="toolbar">
-        <span class="toolbar__info">全站共 <b>{{ page_obj.paginator.count }}</b> 条更新记录</span>
-      </div>
-
       {% if page_obj.object_list %}
-        <div class="panel">
-          <div class="timeline">
-            {% for log in page_obj.object_list %}
-              <div class="timeline__item">
-                <div class="timeline__head">
-                  <a class="timeline__version" href="{{ log.resource.get_absolute_url }}">{{ log.version }}</a>
-                  <a href="{{ log.resource.get_absolute_url }}"><b>{{ log.resource.title }}</b></a>
-                  {% if log.resource.category %}
-                    <span class="card__cat">{{ log.resource.category.name }}</span>
-                  {% endif %}
-                  <span class="timeline__date">{{ log.created_at|date:"Y-m-d H:i" }}</span>
+        <div class="updates">
+          {% for log in page_obj.object_list %}
+            <article class="update-item">
+              <div class="update-item__date">
+                <b>{{ log.created_at|date:"d" }}</b>
+                <span>{{ log.created_at|date:"Y-m" }}</span>
+              </div>
+              <div class="update-item__body">
+                <div class="update-item__head">
+                  <span class="timeline__version">{{ log.version }}</span>
+                  <a class="update-item__title" href="{{ log.resource.get_absolute_url }}">{{ log.resource.title }}</a>
+                  {% if log.resource.category %}<span class="card__cat">{{ log.resource.category.name }}</span>{% endif %}
+                  <span class="update-item__time">{{ log.created_at|date:"H:i" }}</span>
                 </div>
                 <ul class="timeline__lines">
                   {% for line in log.lines %}
@@ -37,8 +43,8 @@
                   {% endfor %}
                 </ul>
               </div>
-            {% endfor %}
-          </div>
+            </article>
+          {% endfor %}
         </div>
         {% include "resources/partials/pagination.html" %}
       {% else %}

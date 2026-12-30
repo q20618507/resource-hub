@@ -118,4 +118,29 @@
       event.preventDefault();
     }
   });
+
+  /* ---------------- 按 / 聚焦顶栏搜索 ---------------- */
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+    var target = event.target;
+    if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+    var input = document.getElementById("header-q");
+    if (!input) return;
+    event.preventDefault();
+    input.focus();
+    input.select();
+  });
+
+  /* ---------------- 回到顶部 ---------------- */
+  var toTop = document.querySelector("[data-to-top]");
+  if (toTop) {
+    var toggleToTop = function () {
+      toTop.classList.toggle("is-visible", window.scrollY > 480);
+    };
+    window.addEventListener("scroll", toggleToTop, { passive: true });
+    toggleToTop();
+    toTop.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
 })();

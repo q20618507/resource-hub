@@ -1,24 +1,28 @@
 /* ==========================================================================
-   设计令牌（Design Tokens）
+   设计令牌（Design Tokens）· 墨金主题
+   --------------------------------------------------------------------------
+   取色灵感来自站点 Logo：墨色为底、鎏金为饰、宣纸为面。
    所有颜色、间距、圆角、阴影都在这里定义，main.css 只引用变量。
    换肤只需要改这一份文件。
    ========================================================================== */
 
 :root {
   /* 字体 */
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
-    "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+  --font-sans: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI",
+    "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Source Han Sans SC", "Noto Sans SC", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
     "Liberation Mono", monospace;
 
   /* 字号 */
   --text-xs: 12px;
   --text-sm: 13px;
-  --text-base: 14px;
-  --text-md: 15px;
-  --text-lg: 17px;
-  --text-xl: 21px;
-  --text-2xl: 27px;
+  --text-base: 15px;
+  --text-md: 16px;
+  --text-lg: 19px;
+  --text-xl: 24px;
+  --text-2xl: 32px;
+  --text-3xl: 40px;
 
   /* 间距 */
   --space-1: 4px;
@@ -30,97 +34,154 @@
   --space-8: 32px;
   --space-10: 40px;
   --space-12: 56px;
+  --space-16: 72px;
 
   /* 圆角 */
-  --radius-sm: 6px;
-  --radius: 10px;
-  --radius-lg: 16px;
+  --radius-xs: 8px;
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
   --radius-pill: 999px;
 
   /* 布局 */
   --max-width: 1240px;
-  --sidebar-width: 236px;
-  --header-height: 60px;
+  --sidebar-width: 232px;
+  --header-height: 64px;
 
   /* 动效 */
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --transition: 160ms var(--ease);
+  --transition: 180ms var(--ease);
 }
 
 /* ---------------------------- 浅色主题（默认） ---------------------------- */
 :root,
 html[data-theme="light"] {
-  --bg: #f5f5f8;
+  /* 底色：暖宣纸 */
+  --bg: #f7f5f0;
   --bg-elevated: #ffffff;
-  --bg-sunken: #ededf2;
-  --bg-hover: #f0f0f5;
+  --bg-sunken: #efeae0;
+  --bg-hover: #f3efe6;
 
-  --text: #16161b;
-  --text-muted: #5f5f6b;
-  --text-dim: #8d8d99;
+  --text: #1b1813;
+  --text-muted: #5d574c;
+  --text-dim: #948c7d;
   --text-inverse: #ffffff;
 
-  --border: #e3e3ea;
-  --border-strong: #d1d1dc;
+  --border: #e8e2d6;
+  --border-strong: #d9cfbd;
 
-  --primary: #4b45c6;
-  --primary-hover: #3a35a4;
-  --primary-soft: #edecfb;
-  --primary-border: #c9c6f2;
+  /* 主色：古铜金 */
+  --primary: #8a5f14;
+  --primary-hover: #6f4b0d;
+  --primary-soft: #f9f0da;
+  --primary-border: #e8d3a3;
 
-  --accent: #d8553c;
-  --accent-soft: #fdede9;
+  /* 强调色：朱砂 */
+  --accent: #b0492b;
+  --accent-soft: #fbeee8;
 
-  --success: #1a7f57;
-  --success-soft: #e5f4ed;
-  --warning: #a8710f;
-  --warning-soft: #fdf3e0;
-  --danger: #c0392b;
-  --danger-soft: #fceceb;
+  --success: #1f7a55;
+  --success-soft: #e6f3ec;
+  --warning: #9a6a12;
+  --warning-soft: #fbf2dd;
+  --danger: #bf3b2c;
+  --danger-soft: #fcebe8;
 
-  --shadow-sm: 0 1px 2px rgba(18, 18, 30, 0.06);
-  --shadow: 0 2px 10px rgba(18, 18, 30, 0.07);
-  --shadow-lg: 0 10px 30px rgba(18, 18, 30, 0.11);
+  --shadow-sm: 0 1px 2px rgba(40, 30, 10, 0.05);
+  --shadow: 0 6px 20px -6px rgba(40, 30, 10, 0.12);
+  --shadow-lg: 0 24px 48px -18px rgba(40, 30, 10, 0.24);
 
-  --cover-a: #4b45c6;
-  --cover-b: #7b6cf6;
+  /* 按钮（主按钮墨色底、白字） */
+  --btn-primary-bg: #1b1712;
+  --btn-primary-hover: #2e271d;
+  --btn-primary-fg: #ffffff;
+
+  /* 顶栏 */
+  --header-bg: rgba(255, 255, 255, 0.82);
+  --header-border: var(--border);
+
+  /* 焦点光环 */
+  --ring: rgba(201, 154, 63, 0.32);
+
+  /* 首屏深色面板 */
+  --hero-a: #1a1610;
+  --hero-b: #120f0b;
+  --hero-text: #f7f2e6;
+  --hero-muted: rgba(247, 242, 230, 0.66);
+  --hero-line: rgba(255, 255, 255, 0.1);
+
+  /* 页脚深色面板 */
+  --footer-bg: #14110c;
+  --footer-fg: rgba(247, 242, 230, 0.58);
+  --footer-strong: #f3ecdc;
+  --footer-link: rgba(247, 242, 230, 0.72);
+  --footer-link-hover: #f0cd8a;
+
+  /* 封面默认渐变（没有封面图时的兜底） */
+  --cover-a: #1f3a5f;
+  --cover-b: #3f6ea6;
 
   color-scheme: light;
 }
 
 /* ---------------------------- 深色主题 ---------------------------- */
 html[data-theme="dark"] {
-  --bg: #101015;
-  --bg-elevated: #191920;
-  --bg-sunken: #0b0b0f;
-  --bg-hover: #22222b;
+  --bg: #0e0d0b;
+  --bg-elevated: #171512;
+  --bg-sunken: #0a0908;
+  --bg-hover: #211e19;
 
-  --text: #e9e9f0;
-  --text-muted: #a3a3b2;
-  --text-dim: #757583;
-  --text-inverse: #14141a;
+  --text: #f0ebe0;
+  --text-muted: #b3ab9a;
+  --text-dim: #837b6b;
+  --text-inverse: #17140f;
 
-  --border: #2a2a35;
-  --border-strong: #3a3a48;
+  --border: #28241d;
+  --border-strong: #3a342a;
 
-  --primary: #8d86ff;
-  --primary-hover: #a49eff;
-  --primary-soft: #221f3d;
-  --primary-border: #3d3873;
+  --primary: #e2b25f;
+  --primary-hover: #f0c678;
+  --primary-soft: #2b2111;
+  --primary-border: #4a3a1c;
 
-  --accent: #ff8a73;
-  --accent-soft: #34211d;
+  --accent: #f08a63;
+  --accent-soft: #33201a;
 
-  --success: #4fc48f;
-  --success-soft: #16291f;
+  --success: #57c692;
+  --success-soft: #14271d;
   --warning: #e0b055;
-  --warning-soft: #2d2516;
-  --danger: #f0776a;
-  --danger-soft: #331b18;
+  --warning-soft: #2c2314;
+  --danger: #f07a68;
+  --danger-soft: #331b17;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.55);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 28px 56px -18px rgba(0, 0, 0, 0.72);
+
+  --btn-primary-bg: #e2b25f;
+  --btn-primary-hover: #f0c678;
+  --btn-primary-fg: #1a1509;
+
+  --header-bg: rgba(23, 21, 18, 0.82);
+  --header-border: var(--border);
+
+  --ring: rgba(226, 178, 95, 0.28);
+
+  --hero-a: #17140f;
+  --hero-b: #0c0a08;
+  --hero-text: #f7f2e6;
+  --hero-muted: rgba(247, 242, 230, 0.62);
+  --hero-line: rgba(255, 255, 255, 0.08);
+
+  --footer-bg: #0a0908;
+  --footer-fg: rgba(240, 235, 224, 0.52);
+  --footer-strong: #f0ebe0;
+  --footer-link: rgba(240, 235, 224, 0.7);
+  --footer-link-hover: #f0cd8a;
+
+  --cover-a: #1f3a5f;
+  --cover-b: #3f6ea6;
 
   color-scheme: dark;
 }
@@ -128,37 +189,58 @@ html[data-theme="dark"] {
 /* 未手动指定主题时跟随系统 */
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="light"]) {
-    --bg: #101015;
-    --bg-elevated: #191920;
-    --bg-sunken: #0b0b0f;
-    --bg-hover: #22222b;
+    --bg: #0e0d0b;
+    --bg-elevated: #171512;
+    --bg-sunken: #0a0908;
+    --bg-hover: #211e19;
 
-    --text: #e9e9f0;
-    --text-muted: #a3a3b2;
-    --text-dim: #757583;
-    --text-inverse: #14141a;
+    --text: #f0ebe0;
+    --text-muted: #b3ab9a;
+    --text-dim: #837b6b;
+    --text-inverse: #17140f;
 
-    --border: #2a2a35;
-    --border-strong: #3a3a48;
+    --border: #28241d;
+    --border-strong: #3a342a;
 
-    --primary: #8d86ff;
-    --primary-hover: #a49eff;
-    --primary-soft: #221f3d;
-    --primary-border: #3d3873;
+    --primary: #e2b25f;
+    --primary-hover: #f0c678;
+    --primary-soft: #2b2111;
+    --primary-border: #4a3a1c;
 
-    --accent: #ff8a73;
-    --accent-soft: #34211d;
+    --accent: #f08a63;
+    --accent-soft: #33201a;
 
-    --success: #4fc48f;
-    --success-soft: #16291f;
+    --success: #57c692;
+    --success-soft: #14271d;
     --warning: #e0b055;
-    --warning-soft: #2d2516;
-    --danger: #f0776a;
-    --danger-soft: #331b18;
+    --warning-soft: #2c2314;
+    --danger: #f07a68;
+    --danger-soft: #331b17;
 
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
-    --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.55);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+    --shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.6);
+    --shadow-lg: 0 28px 56px -18px rgba(0, 0, 0, 0.72);
+
+    --btn-primary-bg: #e2b25f;
+    --btn-primary-hover: #f0c678;
+    --btn-primary-fg: #1a1509;
+
+    --header-bg: rgba(23, 21, 18, 0.82);
+    --header-border: var(--border);
+
+    --ring: rgba(226, 178, 95, 0.28);
+
+    --hero-a: #17140f;
+    --hero-b: #0c0a08;
+    --hero-text: #f7f2e6;
+    --hero-muted: rgba(247, 242, 230, 0.62);
+    --hero-line: rgba(255, 255, 255, 0.08);
+
+    --footer-bg: #0a0908;
+    --footer-fg: rgba(240, 235, 224, 0.52);
+    --footer-strong: #f0ebe0;
+    --footer-link: rgba(240, 235, 224, 0.7);
+    --footer-link-hover: #f0cd8a;
 
     color-scheme: dark;
   }

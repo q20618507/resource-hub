@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% load humanize %}
+{% load humanize site_tags %}
 
 {% block content %}
-  <section class="hero">
+  <section class="hero hero--split">
     <div class="hero__inner">
       <span class="hero__eyebrow">干净 · 无捆绑 · 持续更新</span>
-      <h1>{{ site_name }}，把好用的软件挑出来</h1>
+      <h1>{{ site_name }}<span>，把好用的软件挑出来</span></h1>
       <p>{{ site_subtitle }}。资源优先提供本地直链，体积较大的走网盘外链，并标注提取码。</p>
 
       <form class="hero__search" action="{% url 'resources:list' %}" method="get" role="search">
@@ -14,87 +14,217 @@
         <button class="btn btn--primary btn--lg" type="submit">搜索</button>
       </form>
 
+      {% if nav_tags %}
+        <div class="hero__chips">
+          <span class="hero__chips-label">热门标签</span>
+          {% for item in nav_tags|slice:":6" %}
+            <a class="hero__chip" href="{{ item.get_absolute_url }}">{{ item.name }}</a>
+          {% endfor %}
+        </div>
+      {% endif %}
+
       <div class="hero__stats">
         <div class="hero__stat"><b>{{ stats.resources }}</b><span>已收录资源</span></div>
         <div class="hero__stat"><b>{{ stats.categories }}</b><span>个分类</span></div>
         <div class="hero__stat"><b>{{ stats.logs }}</b><span>条更新记录</span></div>
       </div>
     </div>
+
+    {% if showcase %}
+      <div class="hero__visual" aria-hidden="true">
+        {% for item in showcase|slice:":3" %}
+          <div class="hero-card hero-card--{{ forloop.counter }}">
+            <div class="hero-card__cover" style="{{ item|cover_style }}">
+              {% if item.cover_image %}
+                <img src="{{ item.cover_image.url }}" alt="">
+              {% else %}
+                <span>{{ item|first_char }}</span>
+              {% endif %}
+            </div>
+            <div class="hero-card__body">
+              <b>{{ item.title|truncatechars:15 }}</b>
+              <span>{{ item.category.name|default:"资源" }}{% if item.version %} · v{{ item.version|cut:"v" }}{% endif %}</span>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
   </section>
 
-  <div class="layout">
-    {% include "resources/partials/sidebar.html" %}
+  {% if nav_categories %}
+    <section class="section section--cats">
+      <div class="section__head">
+        <div>
+          <h2 class="section__title">按分类浏览</h2>
+          <p class="section__desc">找到你需要的工具类型</p>
+        </div>
+        <a class="link-more" href="{% url 'resources:tags' %}">全部分类
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a>
+      </div>
+      <div class="cat-tiles">
+        {% for item in nav_categories %}
+          <a class="cat-tile" href="{{ item.get_absolute_url }}">
+            <span class="cat-tile__icon {% cycle 'cat-tile__icon--1' 'cat-tile__icon--2' 'cat-tile__icon--3' 'cat-tile__icon--4' 'cat-tile__icon--5' 'cat-tile__icon--6' %}">{{ item.name|slice:":1" }}</span>
+            <span class="cat-tile__text">
+              <b>{{ item.name }}</b>
+              <span>{{ item.total }} 个资源</span>
+            </span>
+            <svg class="cat-tile__arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
 
-    <div>
-      {% if pinned_resources %}
-        <section class="section">
-          <div class="section__head">
-            <h2 class="section__title">站长推荐</h2>
-          </div>
-          <div class="grid">
-            {% for resource in pinned_resources %}
-              {% include "resources/partials/card.html" %}
-            {% endfor %}
-          </div>
-        </section>
-      {% endif %}
-
+  {% if pinned_resources %}
+    {% with featured=pinned_resources.0 %}
       <section class="section">
         <div class="section__head">
           <div>
-            <h2 class="section__title">最新收录</h2>
-            <p class="section__desc">共 {{ page_obj.paginator.count }} 个资源</p>
+            <h2 class="section__title">站长推荐</h2>
+            <p class="section__desc">精选好用、无捆绑的工具</p>
           </div>
-          <a class="btn btn--sm" href="{% url 'resources:list' %}">查看全部</a>
         </div>
 
-        {% if page_obj.object_list %}
-          <div class="grid">
-            {% for resource in page_obj.object_list %}
-              {% include "resources/partials/card.html" %}
-            {% endfor %}
-          </div>
-          {% include "resources/partials/pagination.html" %}
-        {% else %}
-          <div class="empty">
-            <div class="empty__icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h18v12H3z"/><path d="M3 7l2-3h14l2 3"/></svg>
-            </div>
-            <h3>还没有已发布的资源</h3>
-            <p>登录管理后台添加第一个资源吧。</p>
-            {% if user.is_staff %}
-              <a class="btn btn--primary" href="{% url 'admin:resources_resource_add' %}">去添加资源</a>
-            {% endif %}
-          </div>
-        {% endif %}
-      </section>
-
-      {% if recent_logs %}
-        <section class="section">
-          <div class="section__head">
-            <h2 class="section__title">最近更新</h2>
-            <a class="btn btn--sm" href="{% url 'resources:changelog' %}">全部日志</a>
-          </div>
-          <div class="panel">
-            <div class="timeline">
-              {% for log in recent_logs %}
-                <div class="timeline__item">
-                  <div class="timeline__head">
-                    <a class="timeline__version" href="{{ log.resource.get_absolute_url }}">{{ log.version }}</a>
-                    <a href="{{ log.resource.get_absolute_url }}">{{ log.resource.title }}</a>
-                    <span class="timeline__date">{{ log.created_at|naturaltime }}</span>
-                  </div>
-                  <ul class="timeline__lines">
-                    {% for line in log.lines %}
-                      <li>{{ line }}</li>
-                    {% endfor %}
-                  </ul>
+        <div class="spotlight{% if pinned_resources|length == 1 %} spotlight--single{% endif %}">
+          <article class="spot-card">
+            <a class="spot-card__cover" href="{{ featured.get_absolute_url }}" style="{{ featured|cover_style }}" tabindex="-1" aria-hidden="true">
+              {% if featured.cover_image %}
+                <img src="{{ featured.cover_image.url }}" alt="">
+              {% else %}
+                <span>{{ featured|first_char }}</span>
+              {% endif %}
+              <span class="spot-card__flag">编辑推荐</span>
+              {% if featured.version %}<span class="card__version">v{{ featured.version|cut:"v" }}</span>{% endif %}
+            </a>
+            <div class="spot-card__body">
+              <div class="spot-card__kicker">
+                {% if featured.category %}{{ featured.category.name }}{% else %}推荐资源{% endif %}
+                <span>·</span>
+                <span>{{ featured.updated_at|naturaltime }}更新</span>
+              </div>
+              <h3 class="spot-card__title"><a href="{{ featured.get_absolute_url }}">{{ featured.title }}</a></h3>
+              <p class="spot-card__summary">{{ featured.display_summary }}</p>
+              {% if featured.tags.all %}
+                <div class="tag-cloud spot-card__tags">
+                  {% for tag in featured.tags.all|slice:":4" %}
+                    <a class="tag-chip" href="{{ tag.get_absolute_url }}">{{ tag.name }}</a>
+                  {% endfor %}
                 </div>
+              {% endif %}
+              <div class="spot-card__foot">
+                <div class="spot-card__stats">
+                  <span class="card__stat" title="浏览量">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+                    {{ featured.views }}
+                  </span>
+                  <span class="card__stat" title="评论数">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/></svg>
+                    {{ featured.comment_total|default:0 }}
+                  </span>
+                </div>
+                <a class="btn btn--primary" href="{{ featured.get_absolute_url }}">查看详情
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          {% if pinned_resources|length > 1 %}
+            <div class="spot-list">
+              {% for resource in pinned_resources|slice:"1:4" %}
+                <article class="spot-item">
+                  <a class="spot-item__cover" href="{{ resource.get_absolute_url }}" style="{{ resource|cover_style }}" tabindex="-1" aria-hidden="true">
+                    {% if resource.cover_image %}
+                      <img src="{{ resource.cover_image.url }}" alt="">
+                    {% else %}
+                      <span>{{ resource|first_char }}</span>
+                    {% endif %}
+                  </a>
+                  <div class="spot-item__body">
+                    <h3 class="spot-item__title"><a href="{{ resource.get_absolute_url }}">{{ resource.title }}</a></h3>
+                    <p class="spot-item__summary">{{ resource.display_summary }}</p>
+                    <div class="spot-item__meta">
+                      {% if resource.category %}<span class="card__cat">{{ resource.category.name }}</span>{% endif %}
+                      <span>{{ resource.updated_at|naturaltime }}</span>
+                      {% if resource.version %}<span class="spot-item__ver">v{{ resource.version|cut:"v" }}</span>{% endif %}
+                    </div>
+                  </div>
+                </article>
               {% endfor %}
             </div>
-          </div>
-        </section>
-      {% endif %}
+          {% endif %}
+        </div>
+      </section>
+    {% endwith %}
+  {% endif %}
+
+  <section class="section">
+    <div class="section__head">
+      <div>
+        <h2 class="section__title">最新收录</h2>
+        <p class="section__desc">共 {{ page_obj.paginator.count }} 个资源</p>
+      </div>
+      <a class="link-more" href="{% url 'resources:list' %}">查看全部
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+      </a>
     </div>
-  </div>
+
+    {% if page_obj.object_list %}
+      <div class="grid grid--4">
+        {% for resource in page_obj.object_list %}
+          {% include "resources/partials/card.html" %}
+        {% endfor %}
+      </div>
+      {% include "resources/partials/pagination.html" %}
+    {% else %}
+      <div class="empty">
+        <div class="empty__icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h18v12H3z"/><path d="M3 7l2-3h14l2 3"/></svg>
+        </div>
+        <h3>还没有已发布的资源</h3>
+        <p>登录管理后台添加第一个资源吧。</p>
+        {% if user.is_staff %}
+          <a class="btn btn--primary" href="{% url 'admin:resources_resource_add' %}">去添加资源</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+
+  {% if recent_logs %}
+    <section class="section">
+      <div class="section__head">
+        <div>
+          <h2 class="section__title">最近更新</h2>
+          <p class="section__desc">新版本与修复记录</p>
+        </div>
+        <a class="link-more" href="{% url 'resources:changelog' %}">全部日志
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a>
+      </div>
+      <div class="updates updates--cols">
+        {% for log in recent_logs %}
+          <article class="update-item">
+            <div class="update-item__date">
+              <b>{{ log.created_at|date:"d" }}</b>
+              <span>{{ log.created_at|date:"Y-m" }}</span>
+            </div>
+            <div class="update-item__body">
+              <div class="update-item__head">
+                <span class="timeline__version">{{ log.version }}</span>
+                <a class="update-item__title" href="{{ log.resource.get_absolute_url }}">{{ log.resource.title }}</a>
+                <span class="update-item__time">{{ log.created_at|naturaltime }}</span>
+              </div>
+              <ul class="timeline__lines">
+                {% for line in log.lines %}
+                  <li>{{ line }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
 {% endblock %}

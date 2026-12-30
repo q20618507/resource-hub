@@ -6,7 +6,7 @@ services:
     restart: unless-stopped
     ports:
       # 宿主机端口:容器端口。改宿主机端口只改左边，容器内固定 8082
-      - "8082:8082"
+      - "1013:8082"
     env_file:
       - .env
     environment:

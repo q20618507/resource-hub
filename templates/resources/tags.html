@@ -9,46 +9,52 @@
     <span>分类标签</span>
   </nav>
 
-  <div class="layout">
-    {% include "resources/partials/sidebar.html" %}
-
+  <header class="page-head">
     <div>
-      <section class="section">
-        <div class="section__head">
-          <h2 class="section__title">按分类浏览</h2>
-        </div>
-        <div class="grid">
-          {% for category in categories %}
-            <a class="panel" href="{{ category.get_absolute_url }}" style="display:block">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)">
-                <b>{{ category.name }}</b>
-                <span class="count" style="color:var(--text-dim);font-size:var(--text-xs)">{{ category.total }} 个</span>
-              </div>
-              {% if category.description %}
-                <p style="font-size:var(--text-xs);color:var(--text-dim);margin-top:6px">{{ category.description }}</p>
-              {% endif %}
-            </a>
-          {% empty %}
-            <div class="empty"><h3>还没有分类</h3><p>登录后台添加分类后再回来看看。</p></div>
-          {% endfor %}
-        </div>
-      </section>
-
-      <section class="section">
-        <div class="section__head">
-          <h2 class="section__title">全部标签</h2>
-          <span class="section__desc">按收录数量排序</span>
-        </div>
-        <div class="panel">
-          <div class="tag-cloud">
-            {% for tag in tags %}
-              <a class="tag-chip" href="{{ tag.get_absolute_url }}">{{ tag.name }}<span class="count">{{ tag.total }}</span></a>
-            {% empty %}
-              <p class="prose">还没有标签。</p>
-            {% endfor %}
-          </div>
-        </div>
-      </section>
+      <p class="page-head__eyebrow">资源目录</p>
+      <h1 class="page-head__title">分类与标签</h1>
+      <p class="page-head__desc">按类型浏览资源，或通过标签找到相关工具</p>
     </div>
-  </div>
+  </header>
+
+  <section class="section">
+    <div class="section__head">
+      <div>
+        <h2 class="section__title">按分类浏览</h2>
+        <p class="section__desc">共 {{ categories|length }} 个分类</p>
+      </div>
+    </div>
+    <div class="cat-grid">
+      {% for category in categories %}
+        <a class="cat-card" href="{{ category.get_absolute_url }}">
+          <span class="cat-card__icon {% cycle 'cat-tile__icon--1' 'cat-tile__icon--2' 'cat-tile__icon--3' 'cat-tile__icon--4' 'cat-tile__icon--5' 'cat-tile__icon--6' %}">{{ category.name|slice:":1" }}</span>
+          <span class="cat-card__body">
+            <b>{{ category.name }}</b>
+            <span>{{ category.description|default:"查看该分类下的全部资源" }}</span>
+          </span>
+          <span class="cat-card__count"><b>{{ category.total }}</b><small>个资源</small></span>
+        </a>
+      {% empty %}
+        <div class="empty"><h3>还没有分类</h3><p>登录后台添加分类后再回来看看。</p></div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section__head">
+      <div>
+        <h2 class="section__title">全部标签</h2>
+        <p class="section__desc">按收录数量排序</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="tag-cloud tag-cloud--lg">
+        {% for tag in tags %}
+          <a class="tag-chip" href="{{ tag.get_absolute_url }}">{{ tag.name }}<span class="count">{{ tag.total }}</span></a>
+        {% empty %}
+          <p class="prose">还没有标签。</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
 {% endblock %}
