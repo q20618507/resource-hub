@@ -87,7 +87,7 @@
           </div>
         </div>
 
-        <div class="spotlight{% if pinned_resources|length == 1 %} spotlight--single{% endif %}">
+        <div class="spotlight{% if not spot_side %} spotlight--single{% endif %}">
           <article class="spot-card">
             <a class="spot-card__cover" href="{{ featured.get_absolute_url }}" style="{{ featured|cover_style }}" tabindex="-1" aria-hidden="true">
               {% if featured.cover_image %}
@@ -131,9 +131,9 @@
             </div>
           </article>
 
-          {% if pinned_resources|length > 1 %}
+          {% if spot_side %}
             <div class="spot-list">
-              {% for resource in pinned_resources|slice:"1:4" %}
+              {% for resource in spot_side %}
                 <article class="spot-item">
                   <a class="spot-item__cover" href="{{ resource.get_absolute_url }}" style="{{ resource|cover_style }}" tabindex="-1" aria-hidden="true">
                     {% if resource.cover_image %}

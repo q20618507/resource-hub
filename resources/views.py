@@ -67,13 +67,26 @@ def home(request):
     }
 
     # 首屏右侧的展示卡片：置顶资源在前，不够三张用最新收录补齐
-    showcase = (pinned + list(page_obj.object_list))[:3]
+    latest_items = list(page_obj.object_list)
+    showcase = (pinned + latest_items)[:3]
+
+    # 「站长推荐」右列固定两条：除主推荐外的置顶资源优先，不够用最新收录补足
+    spot_side = pinned[1:3]
+    if len(spot_side) < 2:
+        used_ids = pinned_ids + [item.pk for item in spot_side]
+        for item in latest_items:
+            if len(spot_side) >= 2:
+                break
+            if item.pk not in used_ids:
+                spot_side.append(item)
+                used_ids.append(item.pk)
 
     return render(
         request,
         "resources/home.html",
         {
             "pinned_resources": pinned,
+            "spot_side": spot_side,
             "page_obj": page_obj,
             "recent_logs": recent_logs,
             "stats": stats,
