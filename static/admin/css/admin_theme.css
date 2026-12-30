@@ -1377,3 +1377,141 @@ body.login #theme-toggle-wrap {
   top: 20px;
   right: 20px;
 }
+
+/* ---------------------------- 14. 内联表格（下载链接 / 更新日志） ---------------------------- */
+.tabular.inline-related table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.tabular.inline-related thead th {
+  white-space: nowrap;
+  padding: 10px 8px;
+  background: var(--darkened-bg);
+  color: var(--body-quiet-color);
+  font-size: 12px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--hairline-color);
+  vertical-align: middle;
+}
+
+.tabular.inline-related thead th.column-label {
+  width: 15%;
+}
+
+.tabular.inline-related thead th.column-link_type {
+  width: 13%;
+}
+
+.tabular.inline-related thead th.column-file {
+  width: 19%;
+}
+
+.tabular.inline-related thead th.column-url {
+  width: 24%;
+}
+
+.tabular.inline-related thead th.column-extract_code {
+  width: 8%;
+}
+
+.tabular.inline-related thead th.column-order {
+  width: 7%;
+}
+
+.tabular.inline-related thead th.column-is_active {
+  width: 6%;
+}
+
+.tabular.inline-related thead th:last-child {
+  width: 46px;
+}
+
+.tabular.inline-related tbody td,
+.tabular.inline-related tbody th {
+  padding: 10px 8px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--hairline-color);
+  font-size: 13px;
+}
+
+.tabular.inline-related tbody tr:last-child td,
+.tabular.inline-related tbody tr:last-child th {
+  border-bottom: 0;
+}
+
+.tabular.inline-related td input[type="text"],
+.tabular.inline-related td input[type="url"],
+.tabular.inline-related td input[type="number"],
+.tabular.inline-related td select,
+.tabular.inline-related td textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.tabular.inline-related td input[type="file"] {
+  max-width: 100%;
+  font-size: 12px;
+}
+
+.tabular.inline-related td .file-upload {
+  margin: 0;
+  line-height: 1.7;
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.tabular.inline-related td .file-upload a {
+  word-break: break-all;
+}
+
+.tabular.inline-related td.delete {
+  text-align: center;
+}
+
+.tabular.inline-related td.field-extract_code input {
+  text-align: center;
+  letter-spacing: 0.04em;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+.tabular.inline-related td.field-order input {
+  text-align: center;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+/* 更新日志内联：版本号窄、内容宽、时间固定宽度 */
+.tabular.inline-related thead th.column-version {
+  width: 110px;
+}
+
+.tabular.inline-related thead th.column-created_at {
+  width: 200px;
+}
+
+.tabular.inline-related thead th.column-link_type {
+  width: 15%;
+}
+
+.tabular.inline-related thead th.column-url {
+  width: 22%;
+}
+
+.tabular.inline-related thead th.column-label {
+  width: 14%;
+}
+
+.tabular.inline-related thead th.column-link_type {
+  width: 18%;
+}
+
+.tabular.inline-related thead th.column-file {
+  width: 18%;
+}
+
+.tabular.inline-related thead th.column-url {
+  width: 20%;
+}

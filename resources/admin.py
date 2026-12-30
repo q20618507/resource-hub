@@ -54,6 +54,8 @@ class TagAdmin(admin.ModelAdmin):
 class DownloadLinkInline(admin.TabularInline):
     model = DownloadLink
     extra = 1
+    # 只保留可编辑字段：文件大小 / 失效标记 / 检测时间 / 下载次数属于只读统计，
+    # 在内联表里会把列挤窄导致输入框错位，改到「下载链接」列表页查看。
     fields = (
         "label",
         "link_type",
@@ -62,17 +64,8 @@ class DownloadLinkInline(admin.TabularInline):
         "extract_code",
         "order",
         "is_active",
-        "size_display",
-        "is_broken",
-        "last_checked_at",
-        "downloads",
     )
-    readonly_fields = ("size_display", "is_broken", "last_checked_at", "downloads")
     classes = ("collapse",)
-
-    @admin.display(description="文件大小")
-    def size_display(self, obj):
-        return obj.size_display or "—"
 
 
 class UpdateLogInline(admin.TabularInline):
