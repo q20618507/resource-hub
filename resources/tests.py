@@ -25,6 +25,25 @@ class SlugBehaviourTests(TestCase):
         self.assertEqual(resource.slug, "")
         self.assertEqual(resource.get_absolute_url(), f"/r/{resource.pk}/")
 
+    def test_numeric_only_title_falls_back_to_pk_url(self):
+        """标题只剩数字（如「雷电模拟器 9」）时不能生成 "9" 这种 slug。"""
+        resource = Resource.objects.create(title="雷电模拟器 9")
+        self.assertEqual(resource.slug, "")
+        self.assertEqual(resource.get_absolute_url(), f"/r/{resource.pk}/")
+
+    def test_numeric_slug_does_not_shadow_other_resource_pk(self):
+        """
+        旧数据里若已存在像 "1" 这样的 slug，/r/1/ 应指向 slug="1" 的资源，
+        而不是 pk=1 的另一条资源。
+        """
+        target = Resource.objects.create(title="Bandizip Professional")
+        spoof = Resource.objects.create(title="另一个资源")
+        Resource.objects.filter(pk=spoof.pk).update(slug=str(target.pk))
+        response = self.client.get(f"/r/{target.pk}/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "<h1>另一个资源</h1>", html=True)
+        self.assertNotContains(response, "<h1>Bandizip Professional</h1>", html=True)
+
     def test_ascii_title_gets_slug(self):
         resource = Resource.objects.create(title="7-Zip Portable")
         self.assertEqual(resource.slug, "7-zip-portable")

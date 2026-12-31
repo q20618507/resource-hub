@@ -11,11 +11,13 @@ def unique_slugify(instance, value: str, slug_field: str = "slug") -> str:
     """
     生成不冲突的 slug。
 
-    中文标题经 slugify 后通常为空，此时返回空串，
+    slugify 后为空、或只剩数字/连字符（没有任何字母）时返回空串，
     由 get_absolute_url 回退到 /r/<pk>/ 形式的 URL。
+    原因：/r/<key>/ 这类路由把纯数字的 key 当作主键解析，
+    若允许 slug 形如 "9"，会和 pk=9 的资源撞在一起。
     """
     base = slugify(value)[:120]
-    if not base:
+    if not base or not any(ch.isalpha() for ch in base):
         return ""
 
     model = instance.__class__

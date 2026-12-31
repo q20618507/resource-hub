@@ -106,13 +106,15 @@ def resource_list(request):
 
     category_key = request.GET.get("category") or ""
     if category_key:
-        lookup = {"pk": int(category_key)} if category_key.isdigit() else {"slug": category_key}
-        category = get_object_or_404(Category, **lookup)
+        category = _resolve_by_slug_or_pk(Category.objects.all(), category_key)
+        if category is None:
+            raise Http404("分类不存在")
 
     tag_key = request.GET.get("tag") or ""
     if tag_key:
-        lookup = {"pk": int(tag_key)} if tag_key.isdigit() else {"slug": tag_key}
-        tag = get_object_or_404(Tag, **lookup)
+        tag = _resolve_by_slug_or_pk(Tag.objects.all(), tag_key)
+        if tag is None:
+            raise Http404("标签不存在")
 
     if category:
         queryset = queryset.filter(category=category)
@@ -160,14 +162,27 @@ def resource_list(request):
     )
 
 
+def _resolve_by_slug_or_pk(queryset, key):
+    """
+    先按 slug 精确匹配，匹配不到且 key 是纯数字时再按主键查。
+
+    顺序很重要：旧数据里可能存在形如 "9" 的 slug（如「雷电模拟器 9」
+    slugify 后只剩数字），若先按主键解析会把 /r/9/ 错指到 pk=9 的资源。
+    """
+    key = str(key)
+    obj = queryset.filter(slug=key).first()
+    if obj is None and key.isdigit():
+        obj = queryset.filter(pk=int(key)).first()
+    return obj
+
+
 def _resolve_resource(key: str):
     queryset = (
         Resource.objects.filter(is_published=True)
         .select_related("category")
         .prefetch_related("tags", "links")
     )
-    lookup = {"pk": int(key)} if key.isdigit() else {"slug": key}
-    return queryset.filter(**lookup).first()
+    return _resolve_by_slug_or_pk(queryset, key)
 
 
 def resource_detail(request, key):
@@ -224,14 +239,16 @@ def resource_detail(request, key):
 
 
 def category_detail(request, key):
-    lookup = {"pk": int(key)} if str(key).isdigit() else {"slug": key}
-    category = get_object_or_404(Category, **lookup)
+    category = _resolve_by_slug_or_pk(Category.objects.all(), key)
+    if category is None:
+        raise Http404("分类不存在")
     return redirect(f"{reverse('resources:list')}?category={category.slug or category.pk}")
 
 
 def tag_detail(request, key):
-    lookup = {"pk": int(key)} if str(key).isdigit() else {"slug": key}
-    tag = get_object_or_404(Tag, **lookup)
+    tag = _resolve_by_slug_or_pk(Tag.objects.all(), key)
+    if tag is None:
+        raise Http404("标签不存在")
     return redirect(f"{reverse('resources:list')}?tag={tag.slug or tag.pk}")
 
 
